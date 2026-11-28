@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    favicon: <link rel="icon" href="dashboard-logo.png" type="image/png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCD CEP Task Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#f5f6fb;
+color:#252b45;
+font-family:Segoe UI,Arial,sans-serif
+}
+.container{max-width:1500px;margin:auto;padding:35px 24px}
+h1{font-size:clamp(26px,4vw,42px);margin:0 0 10px;color:#252b45}
+.subtitle{color:#737b96;margin-bottom:26px}
+.topbar,.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.topbar{margin-bottom:26px}
+button{
+cursor:pointer;
+border:1px solid #e0e3ef;
+background:#fff;
+color:#343b58;
+padding:11px 17px;
+border-radius:12px;
+font-weight:600;
+transition:.2s
+}
+button:hover{
+background:#eef0ff;
+transform:translateY(-1px)
+}
+.primary{
+background:#7566e8;
+color:#fff;
+font-weight:bold;
+border-color:#7566e8
+}
+.primary:hover{background:#6253d5}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{
+background:#fff;
+border:1px solid #e6e8f2;
+border-radius:18px;
+padding:22px;
+box-shadow:0 4px 14px rgba(37,43,69,.04)
+}
+.metric-label{
+font-size:13px;
+letter-spacing:1px;
+color:#737b96;
+text-transform:uppercase
+}
+.metric{font-size:32px;font-weight:750;margin:12px 0;color:#252b45}
+.progress{height:9px;background:#eceef5;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#7566e8;border-radius:20px;transition:width .3s}
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:38px 0}
+.phase{text-align:center;color:#737b96;font-size:13px}
+.circle{
+width:44px;height:44px;border-radius:50%;
+border:2px solid #dfe2ed;
+display:flex;align-items:center;justify-content:center;
+margin:0 auto 10px;font-weight:700;
+background:#fff
+}
+.phase.completed .circle{border-color:#16a34a;color:#16a34a;background:#f0fdf4}
+.phase.active .circle{border-color:#7566e8;background:#7566e8;color:#fff}
+.filters{margin-bottom:26px}
+.filter{border-radius:30px}
+.filter.active{background:#7566e8;color:#fff;font-weight:bold;border-color:#7566e8}
+.section{margin-bottom:30px}
+.section h2{font-size:22px;margin-bottom:15px;color:#343b58}
+.task{
+background:#fff;
+border:1px solid #e6e8f2;
+border-radius:18px;
+padding:20px;
+margin-bottom:14px;
+display:flex;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+box-shadow:0 3px 10px rgba(37,43,69,.03)
+}
+.task-info{flex:1;min-width:240px}
+.task-title{font-size:17px;font-weight:700;margin-bottom:8px;color:#252b45}
+.task-desc{color:#737b96;line-height:1.6;font-size:14px}
+.task-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{
+font-size:12px;
+padding:6px 10px;
+border-radius:20px;
+background:#eef0f8;
+color:#515a78
+}
+.badge.done{background:#dcfce7;color:#166534}
+.badge.progress-status{background:#fef3c7;color:#92400e}
+.badge.todo{background:#eef0f8;color:#515a78}
+.link{color:#7566e8;text-decoration:none;font-size:14px;font-weight:600}
+.link:hover{text-decoration:underline}
+.empty{padding:20px;color:#737b96}
+.notice{
+padding:14px 18px;
+background:#fff;
+border:1px solid #e6e8f2;
+border-radius:12px;
+margin:18px 0;
+color:#737b96;
+box-shadow:0 3px 10px rgba(37,43,69,.03)
+}
+@media(max-width:850px){
+.cards{grid-template-columns:1fr}
+.phases{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:500px){
+.container{padding:20px 14px}
+.phases{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>SCD CEP - Supermarket Receipt Refactoring</h1>
+<div class="subtitle">Live GitHub task tracker · Hassan · Mahad · Manahil</div>
+
+<div class="topbar">
+<button onclick="loadIssues()">↻ Refresh GitHub</button>
+<button onclick="window.open('https://github.com/hz605413-dot/SupermarketReceipt-Java/issues','_blank')">Open GitHub Issues ↗</button>
+<button class="primary" onclick="window.open('https://github.com/hz605413-dot/SupermarketReceipt-Java/issues/new','_blank')">+ Add Task on GitHub</button>
+</div>
+
+<div id="message" class="notice">Connecting to GitHub...</div>
+<div class="cards" id="summary"></div>
+<div class="phases" id="phaseTracker"></div>
+<div class="filters" id="filters"></div>
+<div id="taskSections"></div>
+</div>
+
+<script>
+const REPO="hz605413-dot/SupermarketReceipt-Java";
+const API=`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100`;
+
+const members=["All","Hassan","Mahad","Manahil"];
+
+const phases=[
+"Setup & Audit",
+"Safety Net (Tests)",
+"Refactoring",
+"Robustness",
+"SCM & Release",
+"Report & Demo"
+];
+
+let issues=[];
+let activeFilter="All";
+
+function getLabels(issue){
+return issue.labels.map(l=>typeof l==="string"?l:l.name).map(x=>x.toLowerCase());
+}
+
+function getStatus(issue){
+const labels=getLabels(issue);
+if(issue.state==="closed"||labels.some(l=>["status:done","done","completed"].includes(l)))return "Done";
+if(labels.some(l=>["status:in-progress","in-progress","in progress","doing"].includes(l)))return "In Progress";
+return "Todo";
+}
+
+function getMember(issue){
+if(!issue.assignees||issue.assignees.length===0)return "Unassigned";
+const login=issue.assignees[0].login.toLowerCase();
+if(login==="hz605413-dot"||login.includes("hassan"))return "Hassan";
+if(login.includes("mahad"))return "Mahad";
+if(login.includes("manahil"))return "Manahil";
+return issue.assignees[0].login;
+}
+
+function getPhase(issue){
+const labels=getLabels(issue);
+const title=issue.title.toLowerCase();
+const text=(title+" "+labels.join(" "));
+
+if(text.includes("phase:setup")||text.includes("audit")||text.includes("setup"))return 0;
+if(text.includes("phase:test")||text.includes("test")||text.includes("characterization"))return 1;
+if(text.includes("phase:refactor")||text.includes("refactor"))return 2;
+if(text.includes("phase:robust")||text.includes("robust")||text.includes("edge case"))return 3;
+if(text.includes("phase:scm")||text.includes("release")||text.includes("pull request")||text.includes("git"))return 4;
+if(text.includes("phase:report")||text.includes("report")||text.includes("demo")||text.includes("presentation"))return 5;
+
+const phaseLabel=labels.find(l=>l.startsWith("phase:"));
+if(phaseLabel){
+const val=phaseLabel.replace("phase:","").trim();
+const map={"setup":0,"audit":0,"tests":1,"test":1,"safety net":1,"refactoring":2,"refactor":2,"robustness":3,"scm":4,"release":4,"report":5,"demo":5};
+if(map[val]!==undefined)return map[val];
+}
+return 0;
+}
+
+function countDone(list){return list.filter(i=>getStatus(i)==="Done").length}
+function percent(list){return list.length?Math.round(countDone(list)/list.length*100):0}
+
+function renderSummary(){
+const total=issues.length;
+const done=countDone(issues);
+let html=`
+<div class="card">
+<div class="metric-label">Overall Progress</div>
+<div class="metric">${done}/${total} done</div>
+<div class="progress"><div class="bar" style="width:${percent(issues)}%"></div></div>
+</div>`;
+["Hassan","Mahad","Manahil"].forEach(m=>{
+const list=issues.filter(i=>getMember(i)===m);
+html+=`
+<div class="card">
+<div class="metric-label">${m}</div>
+<div class="metric">${countDone(list)}/${list.length} done</div>
+<div class="progress"><div class="bar" style="width:${percent(list)}%"></div></div>
+</div>`;
+});
+document.getElementById("summary").innerHTML=html;
+}
+
+function renderPhases(){
+document.getElementById("phaseTracker").innerHTML=phases.map((p,n)=>{
+const list=issues.filter(i=>getPhase(i)===n);
+const complete=list.length>0&&list.every(i=>getStatus(i)==="Done");
+const active=list.some(i=>getStatus(i)==="In Progress");
+const cls=complete?"completed":active?"active":"";
+return `<div class="phase ${cls}">
+<div class="circle">${complete?"✓":n+1}</div>
+<div>${p}</div>
+</div>`;
+}).join("");
+}
+
+function renderFilters(){
+document.getElementById("filters").innerHTML=members.map(m=>
+`<button class="filter ${activeFilter===m?"active":""}" onclick="setFilter('${m}')">${m}</button>`
+).join("");
+}
+
+function renderTasks(){
+let html="";
+phases.forEach((phase,n)=>{
+const list=issues.filter(i=>getPhase(i)===n&&(activeFilter==="All"||getMember(i)===activeFilter));
+if(!list.length)return;
+
+html+=`<div class="section"><h2>${phase} <span style="color:#94a3b8;font-size:14px;font-weight:400">${list.length} tasks</span></h2>`;
+
+list.forEach(issue=>{
+const status=getStatus(issue);
+const statusClass=status==="Done"?"done":status==="In Progress"?"progress-status":"todo";
+const member=getMember(issue);
+html+=`
+<div class="task">
+<div class="task-info">
+<div class="task-title">${status==="Done"?"<s>"+escapeHtml(issue.title)+"</s>":escapeHtml(issue.title)}</div>
+<div class="task-desc">${escapeHtml(issue.body||"No task description provided.")}</div>
+<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+<span class="badge">${escapeHtml(member)}</span>
+<span class="badge ${statusClass}">${status}</span>
+${issue.labels.map(l=>`<span class="badge">${escapeHtml(l.name)}</span>`).join("")}
+</div>
+</div>
+<div class="task-controls">
+<a class="link" href="${issue.html_url}" target="_blank" rel="noopener">Open issue ↗</a>
+</div>
+</div>`;
+});
+html+="</div>";
+});
+document.getElementById("taskSections").innerHTML=html||"<div class='empty'>No GitHub issues found for this filter.</div>";
+}
+
+function escapeHtml(s){
+return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function setFilter(m){activeFilter=m;render()}
+
+function render(){
+renderSummary();
+renderPhases();
+renderFilters();
+renderTasks();
+}
+
+async function loadIssues(){
+const msg=document.getElementById("message");
+msg.innerHTML="Loading GitHub Issues...";
+try{
+const response=await fetch(API,{
+headers:{"Accept":"application/vnd.github+json"}
+});
+if(!response.ok)throw new Error("GitHub API returned "+response.status);
+const data=await response.json();
+issues=data.filter(i=>!i.pull_request);
+msg.innerHTML=`<span style="color:#4ade80">Connected to GitHub:</span> ${issues.length} issues loaded. Last refreshed: ${new Date().toLocaleTimeString()}.`;
+render();
+}catch(error){
+msg.innerHTML=`<span style="color:#fca5a5">Could not load GitHub issues.</span> ${escapeHtml(error.message)}. Check your internet connection and repository visibility.`;
+}
+}
+
+loadIssues();
+</script>
+</body>
+</html>SCD-Task-Dashboard/index copy.html
