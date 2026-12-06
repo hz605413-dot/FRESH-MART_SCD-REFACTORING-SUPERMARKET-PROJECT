@@ -8,29 +8,29 @@ import java.util.Map;
 /**
  * Represents a customer's shopping cart.
  *
- * REFACTORING: - Improved code organization and readability. - Removed
- * duplicated product quantity storage. - Encapsulated cart data. - Extracted
- * offer calculations into smaller methods. - Used meaningful variable and
- * method names.
+ * REFACTORING SUMMARY: 1. Removed duplicate mutable product quantity storage.
+ * 2. Improved encapsulation of cart items. 3. Added defensive copying when
+ * returning cart items. 4. Extracted special-offer calculations into separate
+ * methods. 5. Replaced complex conditional logic with a switch statement. 6.
+ * Improved variable and method naming. 7. Reduced method complexity and
+ * improved readability.
  */
 public class ShoppingCart {
 
-    // REFACTORING: Kept one primary collection as the source of truth.
-    // Each addition remains a separate entry to preserve existing receipt behavior.
+    // REFACTORING: A single collection is now the source of truth.
     private final List<ProductQuantity> items = new ArrayList<>();
 
     /**
-     * Returns a copy of the cart items.
+     * Returns a copy of the shopping cart items.
      *
-     * REFACTORING: Defensive copying prevents external modification of the
-     * internal cart collection.
+     * REFACTORING: Defensive copying protects internal cart data.
      */
     List<ProductQuantity> getItems() {
         return new ArrayList<>(items);
     }
 
     /**
-     * Adds one unit of a product.
+     * Adds one unit of a product to the cart.
      */
     void addItem(Product product) {
         addItemQuantity(product, 1.0);
@@ -39,17 +39,16 @@ public class ShoppingCart {
     /**
      * Returns aggregated quantities for each product.
      *
-     * REFACTORING: The quantity map is now derived from the item list instead
-     * of maintaining duplicate mutable state.
+     * REFACTORING: The quantity map is calculated when required instead of
+     * maintaining duplicate mutable data.
      */
     Map<Product, Double> productQuantities() {
+
         Map<Product, Double> quantities = new HashMap<>();
 
         for (ProductQuantity item : items) {
-            Product product = item.getProduct();
-
             quantities.merge(
-                    product,
+                    item.getProduct(),
                     item.getQuantity(),
                     Double::sum
             );
@@ -68,8 +67,7 @@ public class ShoppingCart {
     /**
      * Applies applicable special offers to the receipt.
      *
-     * REFACTORING: Extracted individual offer calculations into focused helper
-     * methods to reduce method complexity.
+     * REFACTORING: Offer calculation has been separated from cart iteration.
      */
     void handleOffers(
             Receipt receipt,
@@ -105,9 +103,10 @@ public class ShoppingCart {
     }
 
     /**
-     * Determines which discount applies to a product.
+     * Selects the appropriate discount calculation.
      *
-     * REFACTORING: Separated offer selection from cart iteration.
+     * REFACTORING: Replaced multiple conditional branches with a switch
+     * statement.
      */
     private Discount calculateDiscount(
             Product product,
@@ -117,23 +116,31 @@ public class ShoppingCart {
 
         int quantityAsInt = (int) quantity;
 
-        switch (offer.offerType) {
+        // REFACTORING: Use Offer getters instead of accessing
+        // private fields directly.
+        switch (offer.getOfferType()) {
 
             case TwoForAmount:
                 return calculateTwoForAmount(
-                        product, quantity, quantityAsInt, unitPrice, offer);
+                        product, quantity, quantityAsInt,
+                        unitPrice, offer
+                );
 
             case ThreeForTwo:
                 return calculateThreeForTwo(
-                        product, quantity, quantityAsInt, unitPrice);
+                        product, quantity, quantityAsInt, unitPrice
+                );
 
             case FiveForAmount:
                 return calculateFiveForAmount(
-                        product, quantity, quantityAsInt, unitPrice, offer);
+                        product, quantity, quantityAsInt,
+                        unitPrice, offer
+                );
 
             case TenPercentDiscount:
                 return calculatePercentageDiscount(
-                        product, quantity, unitPrice, offer);
+                        product, quantity, unitPrice, offer
+                );
 
             default:
                 return null;
@@ -154,14 +161,16 @@ public class ShoppingCart {
             return null;
         }
 
-        double total = offer.argument * (quantityAsInt / 2)
+        double offerPrice = offer.getArgument();
+
+        double total = offerPrice * (quantityAsInt / 2)
                 + quantityAsInt % 2 * unitPrice;
 
         double discountAmount = unitPrice * quantity - total;
 
         return new Discount(
                 product,
-                "2 for " + offer.argument,
+                "2 for " + offerPrice,
                 -discountAmount
         );
     }
@@ -175,7 +184,7 @@ public class ShoppingCart {
             int quantityAsInt,
             double unitPrice) {
 
-        // Preserve the original condition and calculation for now.
+        // Preserve the original eligibility condition.
         if (quantityAsInt <= 2) {
             return null;
         }
@@ -183,7 +192,7 @@ public class ShoppingCart {
         int numberOfGroups = quantityAsInt / 3;
 
         double discountAmount = quantity * unitPrice
-                - ((numberOfGroups * 2 * unitPrice)
+                - (numberOfGroups * 2 * unitPrice
                 + quantityAsInt % 3 * unitPrice);
 
         return new Discount(
@@ -207,21 +216,23 @@ public class ShoppingCart {
             return null;
         }
 
+        double offerPrice = offer.getArgument();
+
         int numberOfGroups = quantityAsInt / 5;
 
         double discountAmount = unitPrice * quantity
-                - (offer.argument * numberOfGroups
+                - (offerPrice * numberOfGroups
                 + quantityAsInt % 5 * unitPrice);
 
         return new Discount(
                 product,
-                "5 for " + offer.argument,
+                "5 for " + offerPrice,
                 -discountAmount
         );
     }
 
     /**
-     * Calculates a percentage discount.
+     * Calculates a percentage-based discount.
      */
     private Discount calculatePercentageDiscount(
             Product product,
@@ -229,12 +240,14 @@ public class ShoppingCart {
             double unitPrice,
             Offer offer) {
 
+        double percentage = offer.getArgument();
+
         double discountAmount
-                = quantity * unitPrice * offer.argument / 100.0;
+                = quantity * unitPrice * percentage / 100.0;
 
         return new Discount(
                 product,
-                offer.argument + "% off",
+                percentage + "% off",
                 -discountAmount
         );
     }

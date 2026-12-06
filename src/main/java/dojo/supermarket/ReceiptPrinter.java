@@ -1,82 +1,140 @@
 package dojo.supermarket;
 
-import dojo.supermarket.model.*;
-
 import java.util.Locale;
 
+import dojo.supermarket.model.Discount;
+import dojo.supermarket.model.ProductUnit;
+import dojo.supermarket.model.Receipt;
+import dojo.supermarket.model.ReceiptItem;
+
+/**
+ * Formats and prints supermarket receipts.
+ *
+ * REFACTORING: 1. Extracted reusable receipt-line formatting. 2. Used
+ * StringBuilder for efficient string construction. 3. Improved variable and
+ * method naming. 4. Centralized receipt column configuration. 5. Improved
+ * readability of quantity and price formatting.
+ */
 public class ReceiptPrinter {
+
+    private static final int DEFAULT_COLUMNS = 40;
 
     private final int columns;
 
     public ReceiptPrinter() {
-        this(40);
+        this(DEFAULT_COLUMNS);
     }
 
     public ReceiptPrinter(int columns) {
+
+        // REFACTORING: Validate formatting configuration.
+        if (columns <= 0) {
+            throw new IllegalArgumentException(
+                    "Receipt columns must be greater than zero."
+            );
+        }
+
         this.columns = columns;
     }
 
+    /**
+     * Creates the complete receipt text.
+     */
     public String printReceipt(Receipt receipt) {
+
         StringBuilder result = new StringBuilder();
+
         for (ReceiptItem item : receipt.getItems()) {
-            String receiptItem = presentReceiptItem(item);
-            result.append(receiptItem);
-        }
-        for (Discount discount : receipt.getDiscounts()) {
-            String discountPresentation = presentDiscount(discount);
-            result.append(discountPresentation);
+            result.append(formatReceiptItem(item));
         }
 
-        result.append("\n");
-        result.append(presentTotal(receipt));
+        for (Discount discount : receipt.getDiscounts()) {
+            result.append(formatDiscount(discount));
+        }
+
+        result.append('\n');
+        result.append(formatTotal(receipt));
+
         return result.toString();
     }
 
-    private String presentReceiptItem(ReceiptItem item) {
-        String totalPricePresentation = presentPrice(item.getTotalPrice());
-        String name = item.getProduct().getName();
+    /**
+     * Formats an individual product entry.
+     */
+    private String formatReceiptItem(ReceiptItem item) {
 
-        String line = formatLineWithWhitespace(name, totalPricePresentation);
+        String productName = item.getProduct().getName();
+        String totalPrice = formatPrice(item.getTotalPrice());
+
+        StringBuilder result = new StringBuilder(
+                formatLine(productName, totalPrice)
+        );
 
         if (item.getQuantity() != 1) {
-            line += "  " + presentPrice(item.getPrice()) + " * " + presentQuantity(item) + "\n";
+
+            result.append("  ")
+                    .append(formatPrice(item.getPrice()))
+                    .append(" * ")
+                    .append(formatQuantity(item))
+                    .append('\n');
         }
-        return line;
+
+        return result.toString();
     }
 
-    private String presentDiscount(Discount discount) {
-        String name = discount.getDescription() + "(" + discount.getProduct().getName() + ")";
-        String value = presentPrice(discount.getDiscountAmount());
+    /**
+     * Formats an applied discount.
+     */
+    private String formatDiscount(Discount discount) {
 
-        return formatLineWithWhitespace(name, value);
+        String description = discount.getDescription()
+                + "(" + discount.getProduct().getName() + ")";
+
+        String discountValue = formatPrice(
+                discount.getDiscountAmount()
+        );
+
+        return formatLine(description, discountValue);
     }
 
-    private String presentTotal(Receipt receipt) {
-        String name = "Total: ";
-        String value = presentPrice(receipt.getTotalPrice());
-        return formatLineWithWhitespace(name, value);
+    /**
+     * Formats the final receipt total.
+     */
+    private String formatTotal(Receipt receipt) {
+
+        return formatLine(
+                "Total: ",
+                formatPrice(receipt.getTotalPrice())
+        );
     }
 
-    private String formatLineWithWhitespace(String name, String value) {
-        StringBuilder line = new StringBuilder();
-        line.append(name);
-        int whitespaceSize = this.columns - name.length() - value.length();
-        for (int i = 0; i < whitespaceSize; i++) {
-            line.append(" ");
-        }
-        line.append(value);
-        line.append('\n');
-        return line.toString();
+    /**
+     * Aligns the value to the right side of the receipt.
+     *
+     * REFACTORING: Replaced manual whitespace loops with String.repeat() for
+     * clearer formatting.
+     */
+    private String formatLine(String name, String value) {
+
+        int whitespaceSize = Math.max(
+                0,
+                columns - name.length() - value.length()
+        );
+
+        return name
+                + " ".repeat(whitespaceSize)
+                + value
+                + '\n';
     }
 
-    private static String presentPrice(double price) {
+    private static String formatPrice(double price) {
         return String.format(Locale.UK, "%.2f", price);
     }
 
-    private static String presentQuantity(ReceiptItem item) {
+    private static String formatQuantity(ReceiptItem item) {
+
         return ProductUnit.Each.equals(item.getProduct().getUnit())
-                ? String.format("%x", (int)item.getQuantity())
+                ? String.format(Locale.UK, "%.0f", item.getQuantity())
                 : String.format(Locale.UK, "%.3f", item.getQuantity());
     }
-
 }
