@@ -2,15 +2,6 @@ package dojo.supermarket.model;
 
 import java.util.Objects;
 
-/**
- * Represents a product available in FreshMart.
- *
- * REFACTORING: 1. Added category support for multiple retail departments. 2.
- * Preserved the original two-argument constructor for compatibility. 3. Added a
- * three-argument constructor for categorized products. 4. Kept product
- * properties immutable. 5. Included category in product equality and hash
- * calculation.
- */
 public class Product {
 
     private final String name;
