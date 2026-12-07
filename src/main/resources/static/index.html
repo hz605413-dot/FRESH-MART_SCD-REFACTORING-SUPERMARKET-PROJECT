@@ -4,101 +4,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreshMart | Supermarket POS</title>
-     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>FreshMart | Retail POS</title>
+
+    <link rel="icon" type="image/jpeg" href="/supermarket logo.jpg">
     <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-    <header class="topbar">
-        <div class="brand">
-            <span class="brand-icon">🛒</span>
+<header class="topbar">
+    <div class="brand">
+        <img src="/supermarket logo.jpg" alt="FreshMart Logo" class="logo">
+        <div>
+            <h1>FreshMart</h1>
+            <p>Fresh choices. Better living.</p>
+        </div>
+    </div>
+
+    <div class="header-info">
+        <span class="status-dot"></span>
+        <span>System Online</span>
+        <span class="cashier-label">Cashier: Admin</span>
+    </div>
+</header>
+
+<main class="layout">
+
+    <section class="products-section">
+
+        <div class="section-heading">
             <div>
-                <h1>FreshMart</h1>
-                <p>Supermarket Point of Sale</p>
+                <h2>Explore Products</h2>
+                <p>Find everything you need in one place.</p>
+            </div>
+            <span id="product-count" class="count-badge">Loading...</span>
+        </div>
+
+        <div class="search-box">
+            <span>🔍</span>
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search products by name or category..."
+                autocomplete="off">
+        </div>
+
+        <nav class="category-navigation" id="category-list"
+             aria-label="Product categories">
+            <button class="category-btn active" data-category="All">
+                <span>✦</span> All Products
+            </button>
+            <button class="category-btn" data-category="Fruits">
+                <span>🍎</span> Fruits
+            </button>
+            <button class="category-btn" data-category="Vegetables">
+                <span>🥦</span> Vegetables
+            </button>
+            <button class="category-btn" data-category="Cooking Items">
+                <span>🍚</span> Cooking Items
+            </button>
+            <button class="category-btn" data-category="Clothes">
+                <span>👕</span> Clothes
+            </button>
+            <button class="category-btn" data-category="Shoes">
+                <span>👟</span> Shoes
+            </button>
+            <button class="category-btn" data-category="Cosmetics">
+                <span>💄</span> Cosmetics
+            </button>
+            <button class="category-btn" data-category="Snacks">
+                <span>🍫</span> Snacks
+            </button>
+            <button class="category-btn" data-category="Other Items">
+                <span>🛍️</span> Other Items
+            </button>
+        </nav>
+
+        <div class="product-results-heading">
+            <h3 id="selected-category-title">All Products</h3>
+            <span>Choose items to add to your order</span>
+        </div>
+
+        <div id="product-list" class="product-grid">
+            <p class="loading">Loading products from server...</p>
+        </div>
+
+    </section>
+
+    <aside class="cart-section">
+
+        <div class="cart-heading">
+            <div>
+                <h2>Current Order</h2>
+                <p>Review your selected items</p>
+            </div>
+            <span id="cart-count" class="count-badge">0</span>
+        </div>
+
+        <div class="order-meta">
+            <span>Order # <strong id="order-number">FM-001</strong></span>
+            <span id="order-date"></span>
+        </div>
+
+        <div id="cart-items" class="cart-items">
+            <div class="empty-cart">
+                <span>🛍️</span>
+                <h3>Your cart is empty</h3>
+                <p>Browse products and add items to your order.</p>
             </div>
         </div>
 
-        <div class="header-info">
-            <span class="status-dot"></span>
-            <span>System Online</span>
+        <div class="cart-summary">
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong id="subtotal">Rs. 0.00</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Discount</span>
+                <strong id="discount">Rs. 0.00</strong>
+            </div>
+
+            <div class="summary-row total-row">
+                <span>Total</span>
+                <strong id="total">Rs. 0.00</strong>
+            </div>
+
+            <button id="checkout-button" class="checkout-btn" disabled>
+                Generate Receipt →
+            </button>
+
+            <button id="clear-cart-button" class="clear-btn">
+                Clear Cart
+            </button>
+
+            <p class="secure-note">✓ Secure and reliable checkout</p>
         </div>
-    </header>
 
-    <main class="layout">
+    </aside>
 
-        <section class="products-section">
-            <div class="section-heading">
-                <div>
-                    <h2>Products</h2>
-                    <p>Select products to add them to your cart.</p>
-                </div>
-                <span id="product-count" class="count-badge">Loading...</span>
-            </div>
+</main>
 
-            <div class="search-box">
-                <span>🔍</span>
-                <input
-                    type="text"
-                    id="search-input"
-                    placeholder="Search products..."
-                >
-            </div>
+<div id="notification" class="notification" role="status"></div>
 
-            <div id="product-list" class="product-grid">
-                <p class="loading">Loading products from server...</p>
-            </div>
-        </section>
+<div id="receipt-modal" class="receipt-modal" hidden>
+    <div class="receipt-content">
 
-        <aside class="cart-section">
+        <h2>FreshMart</h2>
+        <p class="receipt-subtitle">
+            Thank you for shopping with us!<br>
+            Your purchase receipt
+        </p>
 
-            <div class="cart-heading">
-                <div>
-                    <h2>Shopping Cart</h2>
-                    <p>Your selected items</p>
-                </div>
-                <span id="cart-count" class="count-badge">0</span>
-            </div>
+        <div id="receipt-details"></div>
 
-            <div id="cart-items" class="cart-items">
-                <div class="empty-cart">
-                    <span>🛍️</span>
-                    <h3>Your cart is empty</h3>
-                    <p>Add products to get started.</p>
-                </div>
-            </div>
+        <div class="receipt-actions">
+            <button id="print-receipt-button">Print Receipt</button>
+            <button id="close-receipt-button">Close</button>
+        </div>
 
-            <div class="cart-summary">
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <strong id="subtotal">Rs. 0.00</strong>
-                </div>
+    </div>
+</div>
 
-                <div class="summary-row">
-                    <span>Discount</span>
-                    <strong id="discount">Rs. 0.00</strong>
-                </div>
+<script src="/js/script.js"></script>
 
-                <div class="summary-row total-row">
-                    <span>Total</span>
-                    <strong id="total">Rs. 0.00</strong>
-                </div>
-
-                <button id="checkout-button" class="checkout-btn" disabled>
-                    Generate Receipt
-                </button>
-
-                <button id="clear-cart-button" class="clear-btn">
-                    Clear Cart
-                </button>
-            </div>
-
-        </aside>
-
-    </main>
-
-    <div id="notification" class="notification"></div>
-
-    <script src="/js/script.js"></script>
 </body>
 </html>

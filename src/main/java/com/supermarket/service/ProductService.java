@@ -22,7 +22,8 @@ public class ProductService {
                 .map(product -> new ProductResponse(
                         product.getName(),
                         product.getUnit(),
-                        catalog.getUnitPrice(product)
+                        catalog.getUnitPrice(product),
+                        product.getCategory()
                 ))
                 .toList();
     }

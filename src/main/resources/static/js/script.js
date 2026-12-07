@@ -1,11 +1,16 @@
+
 const API_URL = "/api/products";
 
 let products = [];
 let cart = [];
+let selectedCategory = "All";
+let orderNumber = 1;
+let notificationTimer;
 
 const productList = document.getElementById("product-list");
 const searchInput = document.getElementById("search-input");
 const cartItems = document.getElementById("cart-items");
+const categoryList = document.getElementById("category-list");
 
 const productCount = document.getElementById("product-count");
 const cartCount = document.getElementById("cart-count");
@@ -19,8 +24,31 @@ const clearCartButton = document.getElementById("clear-cart-button");
 
 const notification = document.getElementById("notification");
 
-const money = amount =>
-    "Rs. " + Number(amount).toFixed(2);
+const selectedCategoryTitle =
+    document.getElementById("selected-category-title");
+
+const orderNumberElement = document.getElementById("order-number");
+const orderDateElement = document.getElementById("order-date");
+
+const receiptModal = document.getElementById("receipt-modal");
+const receiptDetails = document.getElementById("receipt-details");
+
+const printReceiptButton =
+    document.getElementById("print-receipt-button");
+
+const closeReceiptButton =
+    document.getElementById("close-receipt-button");
+
+// MONEY FORMAT
+
+function money(amount) {
+    return "Rs. " + Number(amount).toLocaleString("en-PK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// HTML SAFETY
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -32,44 +60,98 @@ function escapeHTML(value) {
     })[character]);
 }
 
-function productIcon(name) {
+// CATEGORY ICONS
+
+function categoryIcon(category) {
     const icons = {
-        milk: "🥛",
-        bread: "🍞",
-        apples: "🍎",
-        apple: "🍎",
-        rice: "🍚",
-        eggs: "🥚",
-        banana: "🍌",
-        orange: "🍊",
-        potato: "🥔",
-        tomato: "🍅",
-        chicken: "🍗",
-        water: "💧",
-        sugar: "🍬",
-        coffee: "☕",
-        tea: "🍵"
+        "Fruits": "🍎",
+        "Vegetables": "🥦",
+        "Cooking Items": "🍚",
+        "Clothes": "👕",
+        "Shoes": "👟",
+        "Cosmetics": "💄",
+        "Snacks": "🍫",
+        "Other Items": "🛍️"
     };
 
-    const key = String(name).toLowerCase();
-
-    return icons[key] || "🛍️";
+    return icons[category] || "🛍️";
 }
+
+// PRODUCT ICONS
+
+function productIcon(name) {
+    const icons = {
+        "milk": "🥛",
+        "bread": "🍞",
+        "apples": "🍎",
+        "bananas": "🍌",
+        "oranges": "🍊",
+        "mangoes": "🥭",
+        "rice": "🍚",
+        "eggs": "🥚",
+        "potatoes": "🥔",
+        "tomatoes": "🍅",
+        "onions": "🧅",
+        "carrots": "🥕",
+        "cooking oil": "🫒",
+        "sugar": "🍬",
+        "flour": "🌾",
+        "salt": "🧂",
+        "t-shirt": "👕",
+        "jeans": "👖",
+        "shirt": "👔",
+        "sneakers": "👟",
+        "formal shoes": "👞",
+        "sandals": "🩴",
+        "face wash": "🧴",
+        "shampoo": "🧴",
+        "body lotion": "🧴",
+        "lipstick": "💄",
+        "chips": "🍟",
+        "biscuits": "🍪",
+        "chocolate": "🍫",
+        "juice": "🧃"
+    };
+
+    return icons[String(name).toLowerCase()] || "🛍️";
+}
+
+// NOTIFICATIONS
 
 function showNotification(message) {
     notification.textContent = message;
     notification.classList.add("show");
 
-    setTimeout(() => {
+    clearTimeout(notificationTimer);
+
+    notificationTimer = setTimeout(() => {
         notification.classList.remove("show");
-    }, 2200);
+    }, 2300);
+}
+
+// INITIAL ORDER INFORMATION
+
+function updateOrderInformation() {
+    if (orderNumberElement) {
+        orderNumberElement.textContent =
+            "FM-" + String(orderNumber).padStart(3, "0");
+    }
+
+    if (orderDateElement) {
+        orderDateElement.textContent =
+            new Date().toLocaleDateString("en-PK", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+    }
 }
 
 // LOAD PRODUCTS FROM SPRING BOOT
 
 async function loadProducts() {
     productList.innerHTML =
-        '<p class="loading">Loading products...</p>';
+        '<p class="loading">Loading products from FreshMart...</p>';
 
     try {
         const response = await fetch(API_URL);
@@ -84,9 +166,13 @@ async function loadProducts() {
             throw new Error("Unexpected product data format.");
         }
 
-        products = data;
+        products = data.map(product => ({
+            ...product,
+            price: Number(product.price),
+            category: product.category || "Other Items"
+        }));
 
-        renderProducts(products);
+        renderProducts();
 
     } catch (error) {
         console.error("Product loading error:", error);
@@ -98,7 +184,7 @@ async function loadProducts() {
                 <h3>Unable to load products</h3>
                 <p>${escapeHTML(error.message)}</p>
                 <p>Check that Spring Boot is running on port 8080.</p>
-                <button class="add-btn" onclick="loadProducts()">
+                <button class="add-btn" id="retry-products">
                     Try Again
                 </button>
             </div>
@@ -106,23 +192,43 @@ async function loadProducts() {
     }
 }
 
-// DISPLAY PRODUCTS
+// DISPLAY PRODUCTS WITH CATEGORY FILTER AND SEARCH
 
-function renderProducts(list) {
-    productCount.textContent = list.length + " Products";
+function renderProducts() {
+    const query = searchInput.value.trim().toLowerCase();
 
-    if (list.length === 0) {
+    const filteredProducts = products.filter(product => {
+        const matchesCategory =
+            selectedCategory === "All" ||
+            product.category === selectedCategory;
+
+        const matchesSearch =
+            product.name.toLowerCase().includes(query) ||
+            product.category.toLowerCase().includes(query);
+
+        return matchesCategory && matchesSearch;
+    });
+
+    productCount.textContent =
+        filteredProducts.length + " Products";
+
+    selectedCategoryTitle.textContent =
+        selectedCategory === "All"
+            ? "All Products"
+            : selectedCategory;
+
+    if (filteredProducts.length === 0) {
         productList.innerHTML = `
             <div class="no-results">
-                No matching products found.
+                <h3>No products found</h3>
+                <p>Try another product name or category.</p>
             </div>
         `;
         return;
     }
 
-    productList.innerHTML = list.map((product, index) => {
-        const name = escapeHTML(product.name);
-        const unit = escapeHTML(product.unit);
+    productList.innerHTML = filteredProducts.map(product => {
+        const originalIndex = products.indexOf(product);
 
         return `
             <article class="product-card">
@@ -131,10 +237,14 @@ function renderProducts(list) {
                     ${productIcon(product.name)}
                 </div>
 
-                <h3>${name}</h3>
+                <span class="product-category">
+                    ${escapeHTML(product.category)}
+                </span>
+
+                <h3>${escapeHTML(product.name)}</h3>
 
                 <p class="product-unit">
-                    Unit: ${unit}
+                    Sold by: ${escapeHTML(product.unit)}
                 </p>
 
                 <div class="product-bottom">
@@ -145,8 +255,7 @@ function renderProducts(list) {
 
                     <button
                         class="add-btn"
-                        data-product-name="${name}"
-                        data-product-unit="${unit}"
+                        data-product-index="${originalIndex}"
                         type="button">
                         + Add
                     </button>
@@ -158,33 +267,51 @@ function renderProducts(list) {
     }).join("");
 }
 
-// SEARCH PRODUCTS
+// CATEGORY NAVIGATION
 
-searchInput.addEventListener("input", () => {
-    const query = searchInput.value.trim().toLowerCase();
-
-    const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(query)
-    );
-
-    renderProducts(filtered);
-});
-
-// ADD PRODUCTS TO CART
-productList.addEventListener("click", event => {
-    const button = event.target.closest("[data-product-name]");
+categoryList.addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
 
     if (!button) return;
 
-    const product = products.find(item =>
-        item.name === button.dataset.productName &&
-        item.unit === button.dataset.productUnit
-    );
+    selectedCategory = button.dataset.category;
+
+    categoryList.querySelectorAll(".category-btn")
+        .forEach(categoryButton => {
+            categoryButton.classList.toggle(
+                "active",
+                categoryButton === button
+            );
+        });
+
+    renderProducts();
+});
+
+// PRODUCT SEARCH
+
+searchInput.addEventListener("input", renderProducts);
+
+// RETRY PRODUCT LOADING
+
+productList.addEventListener("click", event => {
+    if (event.target.closest("#retry-products")) {
+        loadProducts();
+        return;
+    }
+
+    const button = event.target.closest("[data-product-index]");
+
+    if (!button) return;
+
+    const index = Number(button.dataset.productIndex);
+    const product = products[index];
 
     if (product) {
         addToCart(product);
     }
 });
+
+// ADD TO CART
 
 function addToCart(product) {
     const existing = cart.find(item =>
@@ -198,13 +325,14 @@ function addToCart(product) {
         cart.push({
             name: product.name,
             unit: product.unit,
-            price: Number(product.price),
+            category: product.category,
+            price: product.price,
             quantity: 1
         });
     }
 
     renderCart();
-    showNotification(product.name + " added to cart!");
+    showNotification(product.name + " added to your order!");
 }
 
 // CHANGE QUANTITY
@@ -228,16 +356,20 @@ function changeQuantity(index, change) {
 function removeItem(index) {
     if (!cart[index]) return;
 
+    const name = cart[index].name;
+
     cart.splice(index, 1);
 
     renderCart();
+    showNotification(name + " removed from order.");
 }
 
 // DISPLAY CART
 
 function renderCart() {
     const totalItems = cart.reduce(
-        (sum, item) => sum + item.quantity, 0
+        (sum, item) => sum + item.quantity,
+        0
     );
 
     cartCount.textContent = totalItems;
@@ -247,7 +379,7 @@ function renderCart() {
             <div class="empty-cart">
                 <span>🛍️</span>
                 <h3>Your cart is empty</h3>
-                <p>Add products to get started.</p>
+                <p>Browse products and add items to your order.</p>
             </div>
         `;
     } else {
@@ -291,9 +423,9 @@ function renderCart() {
 
                     <button
                         type="button"
+                        class="remove-item-btn"
                         data-action="remove"
-                        data-index="${index}"
-                        style="border:0;background:none;color:#df5363;font-size:12px;margin-top:7px;">
+                        data-index="${index}">
                         Remove
                     </button>
 
@@ -304,11 +436,12 @@ function renderCart() {
     }
 
     const subtotal = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity, 0
+        (sum, item) => sum + item.price * item.quantity,
+        0
     );
 
-    // Discounts will be calculated by the backend
-    // when the checkout API is implemented.
+    // Discount remains zero until an offer or discount
+    // calculation is connected to the checkout backend.
     const discount = 0;
 
     const total = subtotal - discount;
@@ -332,13 +465,9 @@ cartItems.addEventListener("click", event => {
 
     if (action === "increase") {
         changeQuantity(index, 1);
-    }
-
-    if (action === "decrease") {
+    } else if (action === "decrease") {
         changeQuantity(index, -1);
-    }
-
-    if (action === "remove") {
+    } else if (action === "remove") {
         removeItem(index);
     }
 });
@@ -352,82 +481,109 @@ clearCartButton.addEventListener("click", () => {
     }
 
     cart = [];
-    renderCart();
 
-    showNotification("Cart cleared successfully.");
+    renderCart();
+    showNotification("Order cleared successfully.");
 });
 
-// RECEIPT PREVIEW
+// GENERATE RECEIPT
 
 function showReceipt() {
     if (cart.length === 0) return;
 
-    const subtotal = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity, 0
+    const receiptItems = [...cart];
+
+    const subtotal = receiptItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
     );
 
-    const modal = document.createElement("div");
+    const discount = 0;
+    const total = subtotal - discount;
 
-    modal.className = "receipt-modal";
-    modal.id = "receipt-modal";
+    const date = new Date().toLocaleString("en-PK");
 
-    modal.innerHTML = `
-        <div class="receipt-content">
-
-            <h2>🛒 FreshMart</h2>
-
-            <p class="receipt-subtitle">
-                Supermarket Receipt Preview
-                <br>
-                ${new Date().toLocaleString()}
-            </p>
-
-            <hr>
-
-            ${cart.map(item => `
-                <div class="receipt-line">
-                    <span>
-                        ${escapeHTML(item.name)}
-                        × ${item.quantity}
-                    </span>
-
-                    <strong>
-                        ${money(item.price * item.quantity)}
-                    </strong>
-                </div>
-            `).join("")}
-
-            <div class="receipt-total">
-                <span>Total</span>
-                <span>${money(subtotal)}</span>
-            </div>
-
-            <p class="receipt-subtitle" style="margin-top:20px;">
-                Thank you for shopping with FreshMart!
-                <br>
-                Preview only — not a finalized server receipt.
-            </p>
-
-            <div class="receipt-actions">
-                <button id="print-receipt">Print</button>
-                <button id="close-receipt">Close</button>
-            </div>
-
+    receiptDetails.innerHTML = `
+        <div class="receipt-subtitle">
+            Receipt No: FM-${String(orderNumber).padStart(3, "0")}
+            <br>
+            Date: ${escapeHTML(date)}
         </div>
+
+        <hr>
+
+        ${receiptItems.map(item => `
+            <div class="receipt-line">
+                <span>
+                    ${escapeHTML(item.name)}
+                    × ${item.quantity}
+                </span>
+
+                <strong>
+                    ${money(item.price * item.quantity)}
+                </strong>
+            </div>
+        `).join("")}
+
+        <hr>
+
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>${money(subtotal)}</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Discount</span>
+            <strong>${money(discount)}</strong>
+        </div>
+
+        <div class="receipt-total">
+            <span>Total Paid</span>
+            <span>${money(total)}</span>
+        </div>
+
+        <p class="receipt-subtitle" style="margin-top: 20px;">
+            Thank you for shopping with FreshMart!
+        </p>
     `;
 
-    document.body.appendChild(modal);
-
-    document.getElementById("close-receipt")
-        .addEventListener("click", () => modal.remove());
-
-    document.getElementById("print-receipt")
-        .addEventListener("click", () => window.print());
+    receiptModal.hidden = false;
 }
+
+// CHECKOUT BUTTON
 
 checkoutButton.addEventListener("click", showReceipt);
 
+// PRINT RECEIPT
+
+printReceiptButton.addEventListener("click", () => {
+    window.print();
+});
+
+// CLOSE RECEIPT
+
+closeReceiptButton.addEventListener("click", () => {
+    receiptModal.hidden = true;
+
+    if (cart.length > 0) {
+        cart = [];
+        orderNumber++;
+        renderCart();
+        updateOrderInformation();
+        showNotification("New order is ready.");
+    }
+});
+
+// CLOSE MODAL BY CLICKING OUTSIDE
+
+receiptModal.addEventListener("click", event => {
+    if (event.target === receiptModal) {
+        receiptModal.hidden = true;
+    }
+});
+
 // INITIALIZE APPLICATION
 
-loadProducts();
+updateOrderInformation();
 renderCart();
+loadProducts();
