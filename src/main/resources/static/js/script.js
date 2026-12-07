@@ -100,7 +100,7 @@ function productImage(name) {
         "Salt": "/salt.jpg",
         "T-Shirt": "/T-shirts.jpg",
         "Jeans": "/jeans.jpg",
-        "Shirt": "/T-shirts.jpg",
+        "Shirt": "/Shirts.jpg",
         "Sneakers": "/sneakers.jpg",
         "Formal Shoes": "/formal shoes.jpg",
         "Sandals": "/sandals.jpg",
