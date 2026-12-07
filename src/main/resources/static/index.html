@@ -1,20 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreshMart | Retail POS</title>
+    <meta name="theme-color" content="#003153">
+    <title>FreshMart</title>
 
-    <link rel="icon" type="image/jpeg" href="/supermarket logo.jpg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/jpeg" href="/freshmart-icon.jpeg">
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Small additions for the Add Product feature; existing stylesheet is preserved. */
+        .add-product-area { margin-top: 28px; padding: 18px; border: 1px solid #dce5e8; border-radius: 14px; background: #fff; }
+        .add-product-area > button { cursor: pointer; }
+        .add-product-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+        .add-product-form[hidden] { display: none; }
+        .add-product-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+        .add-product-form input, .add-product-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #ccd6dc; border-radius: 8px; font: inherit; }
+        .add-product-form .full-width { grid-column: 1 / -1; }
+        .add-product-form button { min-height: 44px; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font: inherit; font-weight: 700; }
+        .add-product-form button:disabled { opacity: .6; cursor: wait; }
+        #new-product-image-preview { max-width: 130px; max-height: 130px; object-fit: contain; margin-top: 8px; }
+        #add-product-message { color: #b42318; min-height: 1.2em; margin: 0; }
+        @media (max-width: 600px) { .add-product-form { grid-template-columns: 1fr; } .add-product-form .full-width { grid-column: auto; } }
+    </style>
 </head>
-
 <body>
 
 <header class="topbar">
-    <div class="brand" style="color:aqua;">
-        <img src="/supermarket logo.jpg" alt="FreshMart Logo" class="logo">
+    <div class="brand" style="color:rgb(255, 223, 66);">
+        <img src="/freshmart-icon.jpeg" alt="FreshMart Logo" class="logo" width="58" height="58">
         <div>
             <h1>FreshMart</h1>
             <p>Fresh choices. Better living.</p>
@@ -29,9 +44,7 @@
 </header>
 
 <main class="layout">
-
     <section class="products-section">
-
         <div class="section-heading">
             <div>
                 <h2>Explore Products</h2>
@@ -42,42 +55,21 @@
 
         <div class="search-box">
             <span>🔍</span>
-            <input
-                type="text"
-                id="search-input"
-                placeholder="Search products by name or category..."
-                autocomplete="off">
+            <input type="text" id="search-input"
+                   placeholder="Search products by name or category..."
+                   autocomplete="off">
         </div>
 
-        <nav class="category-navigation" id="category-list"
-             aria-label="Product categories">
-            <button class="category-btn active" data-category="All">
-                <span>✦</span> All Products
-            </button>
-            <button class="category-btn" data-category="Fruits">
-                <span>🍎</span> Fruits
-            </button>
-            <button class="category-btn" data-category="Vegetables">
-                <span>🥦</span> Vegetables
-            </button>
-            <button class="category-btn" data-category="Cooking Items">
-                <span>🍚</span> Cooking Items
-            </button>
-            <button class="category-btn" data-category="Clothes">
-                <span>👕</span> Clothes
-            </button>
-            <button class="category-btn" data-category="Shoes">
-                <span>👟</span> Shoes
-            </button>
-            <button class="category-btn" data-category="Cosmetics">
-                <span>💄</span> Cosmetics
-            </button>
-            <button class="category-btn" data-category="Snacks">
-                <span>🍫</span> Snacks
-            </button>
-            <button class="category-btn" data-category="Other Items">
-                <span>🛍️</span> Other Items
-            </button>
+        <nav class="category-navigation" id="category-list" aria-label="Product categories">
+            <button class="category-btn active" data-category="All">All Products</button>
+            <button class="category-btn" data-category="Fruits"><span>🍎</span> Fruits</button>
+            <button class="category-btn" data-category="Vegetables"><span>🥦</span> Vegetables</button>
+            <button class="category-btn" data-category="Cooking Items"><span>🍚</span> Cooking Items</button>
+            <button class="category-btn" data-category="Clothes"><span>👕</span> Clothes</button>
+            <button class="category-btn" data-category="Shoes"><span>👟</span> Shoes</button>
+            <button class="category-btn" data-category="Cosmetics"><span>💄</span> Cosmetics</button>
+            <button class="category-btn" data-category="Snacks"><span>🍫</span> Snacks</button>
+            <button class="category-btn" data-category="Other Items"><span>🛍️</span> Other Items</button>
         </nav>
 
         <div class="product-results-heading">
@@ -89,10 +81,73 @@
             <p class="loading">Loading products from server...</p>
         </div>
 
+        <section class="add-product-area">
+         <div class="add-product-actions">
+
+    <button type="button"
+            id="add-product-toggle"
+            class="add-btn">
+        + Add Product
+    </button>
+
+    <button type="button"
+            id="delete-product-toggle"
+            class="clear-btn">
+        − Delete Product
+    </button>
+
+</div>
+            <form id="add-product-form" class="add-product-form" hidden>
+                <label>
+                    Product Image
+                    <input type="file" id="new-product-image" name="image"
+                           accept="image/jpeg,image/png,image/webp" required>
+                    <img id="new-product-image-preview" alt="Selected product image" hidden>
+                </label>
+
+                <label>
+                    Product Name
+                    <input type="text" name="name" placeholder="Enter product name"
+                           maxlength="120" required>
+                </label>
+
+                <label>
+                    Price (Rs.)
+                    <input type="number" name="price" min="0.01" step="0.01"
+                           placeholder="Enter price" required>
+                </label>
+
+                <label>
+                    Sold By
+                    <select name="unit" required>
+                        <option value="">Select unit</option>
+                        <option value="Each">Each</option>
+                        <option value="Kilo">Kilo</option>
+                    </select>
+                </label>
+
+                <label class="full-width">
+                    Category
+                    <select name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Cooking Items">Cooking Items</option>
+                        <option value="Clothes">Clothes</option>
+                        <option value="Shoes">Shoes</option>
+                        <option value="Cosmetics">Cosmetics</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Other Items">Other Items</option>
+                    </select>
+                </label>
+
+                <p id="add-product-message" class="full-width" role="alert"></p>
+                <button type="submit" class="full-width">Save Product</button>
+            </form>
+        </section>
     </section>
 
     <aside class="cart-section">
-
         <div class="cart-heading">
             <div>
                 <h2>Current Order</h2>
@@ -115,59 +170,36 @@
         </div>
 
         <div class="cart-summary">
+            <div class="summary-row"><span>Subtotal</span><strong id="subtotal">Rs. 0.00</strong></div>
+            <div class="summary-row"><span>Discount</span><strong id="discount">Rs. 0.00</strong></div>
+            <div class="summary-row total-row"><span>Total</span><strong id="total">Rs. 0.00</strong></div>
 
-            <div class="summary-row">
-                <span>Subtotal</span>
-                <strong id="subtotal">Rs. 0.00</strong>
-            </div>
-
-            <div class="summary-row">
-                <span>Discount</span>
-                <strong id="discount">Rs. 0.00</strong>
-            </div>
-
-            <div class="summary-row total-row">
-                <span>Total</span>
-                <strong id="total">Rs. 0.00</strong>
-            </div>
-
-            <button id="checkout-button" class="checkout-btn" disabled>
-                Generate Receipt →
-            </button>
-
-            <button id="clear-cart-button" class="clear-btn">
-                Clear Cart
-            </button>
-
+            <button id="checkout-button" class="checkout-btn" disabled>Generate Receipt →</button>
+            <button id="clear-cart-button" class="clear-btn">Clear Cart</button>
             <p class="secure-note">✓ Secure and reliable checkout</p>
         </div>
-
     </aside>
-
 </main>
 
 <div id="notification" class="notification" role="status"></div>
 
 <div id="receipt-modal" class="receipt-modal" hidden>
     <div class="receipt-content">
-
         <h2>FreshMart</h2>
         <p class="receipt-subtitle">
             Thank you for shopping with us!<br>
             Your purchase receipt
         </p>
-
         <div id="receipt-details"></div>
-
         <div class="receipt-actions">
             <button id="print-receipt-button">Print Receipt</button>
             <button id="close-receipt-button">Close</button>
         </div>
-
     </div>
 </div>
-
+<footer>
+<center><p2 style="font-family: 'Times New Roman', Times, serif;">Refactored By: Hassan, Mahad, Manahil</p2></center>
+</footer>
 <script src="/js/script.js"></script>
-
 </body>
 </html>

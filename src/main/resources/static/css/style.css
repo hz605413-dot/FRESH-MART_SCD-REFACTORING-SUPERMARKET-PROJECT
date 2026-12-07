@@ -1,30 +1,30 @@
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 /* ==========================================================
-   FRESHMART THEME
-   Deep forest + emerald, with a lime highlight and a
-   marigold touch. Layout and class names are unchanged.
+   FRESHMART THEME - PRUSSIAN BLUE & GOLD
+   Deep Prussian blue with luxurious gold accents.
+   Layout and class names are unchanged.
    ========================================================== */
 
 :root {
-    --forest: #0c3b2a;
-    --forest-2: #115740;
-    --green: #1b9a60;
-    --green-dark: #0f6f45;
-    --green-light: #e2f5ea;
-    --mint: #f0faf3;
-    --lime: #f6ffb1;
-    --lime-soft: #eaf7c9;
-    --marigold: #f4b13a;
-    --cream: #f5f8ef;
+    --prussian: #003153;
+    --prussian-2: #0a4a7a;
+    --blue: #1d6fa8;
+    --blue-dark: #00406e;
+    --blue-light: #e4eef8;
+    --ice: #f2f7fc;
+    --gold: #e3b53f;
+    --gold-soft: #fbf1cf;
+    --amber: #c98a1a;
+    --cream: #f4f6f9;
     --white: #ffffff;
-    --text: #17281f;
-    --muted: #6b7d72;
-    --border: #e3ece4;
+    --text: #0e2236;
+    --muted: #64778b;
+    --border: #e0e8f0;
     --danger: #d64557;
-    --shadow: 0 10px 34px rgba(12, 59, 42, 0.08);
-    --shadow-lg: 0 18px 44px rgba(12, 59, 42, 0.16);
-    --ring: 0 0 0 4px rgba(27, 154, 96, 0.16);
+    --shadow: 0 10px 34px rgba(0, 33, 58, 0.09);
+    --shadow-lg: 0 18px 44px rgba(0, 33, 58, 0.20);
+    --ring: 0 0 0 4px rgba(29, 111, 168, 0.18);
 }
 
 * {
@@ -34,8 +34,8 @@
 }
 
 ::selection {
-    background: var(--lime);
-    color: var(--forest);
+    background: var(--gold);
+    color: var(--prussian);
 }
 
 body {
@@ -45,9 +45,9 @@ body {
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     background:
-        radial-gradient(900px 420px at 8% -5%, rgba(196, 236, 106, 0.30), transparent 60%),
-        radial-gradient(800px 480px at 100% 10%, rgba(27, 154, 96, 0.14), transparent 60%),
-        radial-gradient(700px 400px at 50% 110%, rgba(244, 177, 58, 0.10), transparent 60%),
+        radial-gradient(900px 420px at 8% -5%, rgba(232, 190, 70, 0.30), transparent 60%),
+        radial-gradient(800px 480px at 100% 10%, rgba(29, 111, 168, 0.14), transparent 60%),
+        radial-gradient(700px 400px at 50% 110%, rgba(29, 111, 168, 0.10), transparent 60%),
         var(--cream);
     background-attachment: fixed;
 }
@@ -66,10 +66,10 @@ body {
     z-index: 50;
     color: #fff;
     background:
-        radial-gradient(500px 140px at 85% -40%, rgba(196, 236, 106, 0.35), transparent 70%),
-        linear-gradient(115deg, var(--forest) 0%, var(--forest-2) 55%, var(--green-dark) 100%);
-    border-bottom: 3px solid var(--lime);
-    box-shadow: 0 8px 26px rgba(12, 59, 42, 0.28);
+        radial-gradient(500px 140px at 85% -40%, rgba(232, 190, 70, 0.35), transparent 70%),
+        linear-gradient(115deg, var(--prussian) 0%, var(--prussian-2) 55%, var(--blue-dark) 100%);
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 8px 26px rgba(0, 33, 58, 0.28);
 }
 
 .brand {
@@ -77,15 +77,13 @@ body {
     align-items: center;
     gap: 14px;
 }
-
 .logo {
     width: 56px;
     height: 56px;
     object-fit: cover;
     border-radius: 16px;
-    border: 3px solid rgba(255, 255, 255, 0.9);
+    border: 2px solid var(--gold);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-    background: #fff;
 }
 
 .brand h1 {
@@ -97,7 +95,7 @@ body {
 
 .brand p {
     margin-top: 3px;
-    color: var(--lime);
+    color: var(--gold);
     font-size: 11.5px;
     font-weight: 500;
     letter-spacing: 0.2px;
@@ -121,14 +119,14 @@ body {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--lime);
-    box-shadow: 0 0 0 4px rgba(196, 236, 106, 0.28);
+    background: var(--gold);
+    box-shadow: 0 0 0 4px rgba(232, 190, 70, 0.28);
     animation: pulse 2.4s ease-in-out infinite;
 }
 
 @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(196, 236, 106, 0.30); }
-    50%      { box-shadow: 0 0 0 7px rgba(196, 236, 106, 0.08); }
+    0%, 100% { box-shadow: 0 0 0 3px rgba(232, 190, 70, 0.30); }
+    50%      { box-shadow: 0 0 0 7px rgba(232, 190, 70, 0.08); }
 }
 
 .cashier-label {
@@ -172,7 +170,7 @@ body {
 
 .section-heading h2,
 .cart-heading h2 {
-    color: var(--forest);
+    color: var(--prussian);
     font-size: 24px;
     font-weight: 800;
     letter-spacing: -0.5px;
@@ -191,9 +189,9 @@ body {
     justify-content: center;
     padding: 9px 15px;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--lime-soft), var(--green-light));
-    border: 1px solid #cfe8bd;
-    color: var(--forest);
+    background: linear-gradient(135deg, var(--gold-soft), var(--blue-light));
+    border: 1px solid #ecd9a0;
+    color: var(--prussian);
     font-size: 11.5px;
     font-weight: 800;
     white-space: nowrap;
@@ -210,8 +208,8 @@ body {
     padding: 0 18px;
     border: 2px solid var(--border);
     border-radius: 16px;
-    background: var(--mint);
-    color: var(--green-dark);
+    background: var(--ice);
+    color: var(--blue-dark);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -228,11 +226,11 @@ body {
 }
 
 .search-box input::placeholder {
-    color: #8fa196;
+    color: #8fa0b2;
 }
 
 .search-box:focus-within {
-    border-color: var(--green);
+    border-color: var(--blue);
     background: #fff;
     box-shadow: var(--ring);
 }
@@ -245,7 +243,7 @@ body {
     gap: 10px;
     margin-bottom: 26px;
     padding-bottom: 22px;
-    border-bottom: 1px dashed #d4e2d6;
+    border-bottom: 1px dashed #d5dfe9;
 }
 
 .category-btn {
@@ -258,7 +256,7 @@ body {
     border: 1.5px solid var(--border);
     border-radius: 999px;
     background: #fff;
-    color: #4b6154;
+    color: #44586b;
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -268,17 +266,17 @@ body {
 }
 
 .category-btn:hover {
-    color: var(--forest);
-    border-color: #a8d8b9;
-    background: var(--green-light);
+    color: var(--prussian);
+    border-color: #a9c6e0;
+    background: var(--blue-light);
     transform: translateY(-2px);
 }
 
 .category-btn.active {
     color: #fff;
     border-color: transparent;
-    background: linear-gradient(135deg, var(--green) 0%, var(--forest-2) 100%);
-    box-shadow: 0 8px 18px rgba(15, 111, 69, 0.32);
+    background: linear-gradient(135deg, var(--blue) 0%, var(--prussian-2) 100%);
+    box-shadow: 0 8px 18px rgba(0, 49, 83, 0.32);
 }
 
 /* ================= PRODUCT SECTION HEADING ================= */
@@ -296,7 +294,7 @@ body {
     padding-left: 14px;
     font-size: 18px;
     font-weight: 800;
-    color: var(--forest);
+    color: var(--prussian);
 }
 
 .product-results-heading h3::before {
@@ -308,7 +306,7 @@ body {
     height: 20px;
     transform: translateY(-50%);
     border-radius: 4px;
-    background: linear-gradient(180deg, var(--lime), var(--green));
+    background: linear-gradient(180deg, var(--gold), var(--blue));
 }
 
 .product-results-heading span {
@@ -335,13 +333,13 @@ body {
     overflow: hidden;
     border: 1.5px solid var(--border);
     border-radius: 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbfdf9 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #fafcfe 100%);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .product-card:hover {
     transform: translateY(-6px);
-    border-color: #9fd6b3;
+    border-color: #e2c36a;
     box-shadow: var(--shadow-lg);
 }
 
@@ -354,7 +352,7 @@ body {
     margin-bottom: 13px;
     border-radius: 14px;
     background:
-        radial-gradient(circle at 50% 35%, #ffffff 0%, #eef7ea 70%, #e4f2df 100%);
+        radial-gradient(circle at 50% 35%, #ffffff 0%, #eaf1f8 70%, #dce8f3 100%);
 }
 
 .product-image img {
@@ -380,7 +378,7 @@ body {
     align-items: center;
     margin-bottom: 12px;
     border-radius: 14px;
-    background: #eef7ea;
+    background: #eaf1f8;
     font-size: 53px;
 }
 
@@ -392,8 +390,8 @@ body {
     margin-bottom: 9px;
     padding: 5px 10px;
     border-radius: 999px;
-    background: var(--lime-soft);
-    color: var(--forest-2);
+    background: var(--gold-soft);
+    color: var(--prussian-2);
     font-size: 10px;
     font-weight: 800;
 }
@@ -422,11 +420,11 @@ body {
     gap: 8px;
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px dashed #d9e6db;
+    border-top: 1px dashed #dbe4ed;
 }
 
 .product-price {
-    color: var(--forest);
+    color: var(--prussian);
     font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
@@ -437,22 +435,22 @@ body {
     padding: 7px 14px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
     color: #fff;
     font-family: inherit;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 14px rgba(15, 111, 69, 0.28);
+    box-shadow: 0 6px 14px rgba(0, 49, 83, 0.28);
     transition: transform 0.2s ease, background 0.2s ease,
                 color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .add-btn:hover {
-    background: var(--lime);
-    color: var(--forest);
+    background: var(--gold);
+    color: var(--prussian);
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(130, 180, 40, 0.38);
+    box-shadow: 0 8px 18px rgba(201, 151, 28, 0.38);
 }
 
 .add-btn:active {
@@ -465,7 +463,7 @@ body {
     position: sticky;
     top: 108px;
     overflow: hidden;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fcf5 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
 }
 
 .cart-section::before {
@@ -473,7 +471,7 @@ body {
     position: absolute;
     inset: 0 0 auto 0;
     height: 5px;
-    background: linear-gradient(90deg, var(--green), var(--lime), var(--marigold));
+    background: linear-gradient(90deg, var(--blue), var(--gold), var(--amber));
 }
 
 .cart-heading {
@@ -487,7 +485,7 @@ body {
 
 .cart-heading .count-badge {
     min-width: 38px;
-    background: linear-gradient(135deg, var(--green), var(--forest-2));
+    background: linear-gradient(135deg, var(--blue), var(--prussian-2));
     border-color: transparent;
     color: #fff;
 }
@@ -499,15 +497,15 @@ body {
     margin: 16px 0;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px dashed #bcdcc6;
-    background: var(--mint);
+    border: 1px dashed #bcd0e2;
+    background: var(--ice);
     color: var(--muted);
     font-size: 11px;
     font-weight: 600;
 }
 
 .order-meta strong {
-    color: var(--green-dark);
+    color: var(--blue-dark);
 }
 
 /* ================= CART ITEMS ================= */
@@ -524,7 +522,7 @@ body {
 }
 
 .cart-items::-webkit-scrollbar-thumb {
-    background: #bfdcc9;
+    background: #c0d3e5;
     border-radius: 6px;
 }
 
@@ -541,12 +539,12 @@ body {
 .empty-cart span {
     margin-bottom: 12px;
     font-size: 44px;
-    filter: drop-shadow(0 8px 10px rgba(15, 111, 69, 0.2));
+    filter: drop-shadow(0 8px 10px rgba(0, 49, 83, 0.2));
 }
 
 .empty-cart h3 {
     margin-bottom: 7px;
-    color: var(--forest);
+    color: var(--prussian);
     font-size: 15px;
     font-weight: 800;
 }
@@ -561,7 +559,7 @@ body {
     align-items: center;
     gap: 10px;
     padding: 14px 0;
-    border-bottom: 1px dashed #d9e6db;
+    border-bottom: 1px dashed #dbe4ed;
 }
 
 .cart-item-info {
@@ -587,7 +585,7 @@ body {
 
 .cart-item-price {
     margin-bottom: 8px;
-    color: var(--forest);
+    color: var(--prussian);
     font-size: 13px;
     font-weight: 800;
 }
@@ -607,10 +605,10 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid #cfe5d6;
+    border: 1.5px solid #c5d8ea;
     border-radius: 50%;
     background: #fff;
-    color: var(--green-dark);
+    color: var(--blue-dark);
     font-size: 16px;
     font-weight: 800;
     cursor: pointer;
@@ -618,8 +616,8 @@ body {
 }
 
 .quantity-controls button:hover {
-    background: var(--green);
-    border-color: var(--green);
+    background: var(--blue);
+    border-color: var(--blue);
     color: #fff;
     transform: scale(1.08);
 }
@@ -678,16 +676,16 @@ body {
     margin: 18px 0 14px;
     border-radius: 16px;
     background:
-        radial-gradient(220px 90px at 100% 0%, rgba(196, 236, 106, 0.30), transparent 70%),
-        linear-gradient(135deg, var(--forest), var(--forest-2));
+        radial-gradient(220px 90px at 100% 0%, rgba(232, 190, 70, 0.30), transparent 70%),
+        linear-gradient(135deg, var(--prussian), var(--prussian-2));
     color: rgba(255, 255, 255, 0.88);
     font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 12px 24px rgba(12, 59, 42, 0.26);
+    box-shadow: 0 12px 24px rgba(0, 33, 58, 0.26);
 }
 
 .total-row strong {
-    color: var(--lime);
+    color: var(--gold);
     font-size: 22px;
     font-weight: 800;
 }
@@ -709,16 +707,16 @@ body {
 
 .checkout-btn {
     border: 0;
-    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
     color: #fff;
-    box-shadow: 0 10px 22px rgba(15, 111, 69, 0.34);
+    box-shadow: 0 10px 22px rgba(0, 49, 83, 0.34);
 }
 
 .checkout-btn:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--lime) 0%, #a9dc4a 100%);
-    color: var(--forest);
+    background: linear-gradient(135deg, var(--gold) 0%, #c9971c 100%);
+    color: var(--prussian);
     transform: translateY(-3px);
-    box-shadow: 0 14px 26px rgba(130, 180, 40, 0.40);
+    box-shadow: 0 14px 26px rgba(201, 151, 28, 0.40);
 }
 
 .checkout-btn:disabled {
@@ -731,7 +729,7 @@ body {
     margin-top: 10px;
     border: 1.5px solid var(--border);
     background: #fff;
-    color: #5f7367;
+    color: #566b80;
 }
 
 .clear-btn:hover {
@@ -742,7 +740,7 @@ body {
 
 .secure-note {
     margin-top: 14px;
-    color: var(--green-dark);
+    color: var(--blue-dark);
     text-align: center;
     font-size: 11px;
     font-weight: 600;
@@ -758,8 +756,8 @@ body {
     max-width: calc(100vw - 40px);
     padding: 15px 22px;
     border-radius: 14px;
-    border-left: 5px solid var(--lime);
-    background: var(--forest);
+    border-left: 5px solid var(--gold);
+    background: var(--prussian);
     color: #fff;
     font-size: 12.5px;
     font-weight: 700;
@@ -784,7 +782,7 @@ body {
     display: grid;
     place-items: center;
     padding: 20px;
-    background: rgba(8, 32, 22, 0.70);
+    background: rgba(0, 16, 30, 0.74);
     backdrop-filter: blur(6px);
 }
 
@@ -800,7 +798,7 @@ body {
     overflow-y: auto;
     padding: 32px 28px 28px;
     border-radius: 22px;
-    background: #fffef9;
+    background: #fffdf7;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
     animation: receipt-in 0.3s ease;
 }
@@ -810,7 +808,7 @@ body {
     position: absolute;
     inset: 0 0 auto 0;
     height: 7px;
-    background: linear-gradient(90deg, var(--green), var(--lime), var(--marigold));
+    background: linear-gradient(90deg, var(--blue), var(--gold), var(--amber));
 }
 
 @keyframes receipt-in {
@@ -820,7 +818,7 @@ body {
 
 .receipt-content h2 {
     margin-bottom: 8px;
-    color: var(--forest);
+    color: var(--prussian);
     text-align: center;
     font-size: 28px;
     font-weight: 800;
@@ -838,7 +836,7 @@ body {
 .receipt-content hr {
     margin: 15px 0;
     border: 0;
-    border-top: 2px dashed #d3e2d6;
+    border-top: 2px dashed #d0dce8;
 }
 
 .receipt-line {
@@ -846,7 +844,7 @@ body {
     justify-content: space-between;
     gap: 12px;
     padding: 10px 0;
-    border-bottom: 1px dashed #dde8df;
+    border-bottom: 1px dashed #e1e8ef;
     color: var(--text);
     font-size: 12.5px;
     font-weight: 600;
@@ -854,7 +852,7 @@ body {
 
 .receipt-line strong {
     white-space: nowrap;
-    color: var(--forest);
+    color: var(--prussian);
 }
 
 .receipt-total {
@@ -863,8 +861,8 @@ body {
     margin-top: 18px;
     padding: 15px 16px;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--forest), var(--forest-2));
-    color: var(--lime);
+    background: linear-gradient(135deg, var(--prussian), var(--prussian-2));
+    color: var(--gold);
     font-size: 18px;
     font-weight: 800;
 }
@@ -880,7 +878,7 @@ body {
     min-height: 46px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
     color: #fff;
     font-family: inherit;
     font-weight: 800;
@@ -890,11 +888,11 @@ body {
 
 .receipt-actions button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(15, 111, 69, 0.28);
+    box-shadow: 0 10px 20px rgba(0, 49, 83, 0.28);
 }
 
 .receipt-actions button:last-child {
-    background: #eaf1ea;
+    background: #e9eef4;
     color: var(--text);
 }
 
@@ -926,13 +924,13 @@ body {
 }
 
 .no-results {
-    border: 1.5px dashed #c9e0cf;
+    border: 1.5px dashed #c8d8e8;
     border-radius: 16px;
-    background: var(--mint);
+    background: var(--ice);
 }
 
 .no-results h3 {
-    color: var(--forest);
+    color: var(--prussian);
     margin-bottom: 6px;
 }
 
@@ -940,7 +938,7 @@ body {
 
 button:focus-visible,
 input:focus-visible {
-    outline: 3px solid rgba(27, 154, 96, 0.40);
+    outline: 3px solid rgba(29, 111, 168, 0.40);
     outline-offset: 3px;
 }
 
@@ -992,11 +990,6 @@ input:focus-visible {
 
     .brand p {
         font-size: 10px;
-    }
-
-    .logo {
-        width: 46px;
-        height: 46px;
     }
 
     .header-info {
@@ -1136,4 +1129,23 @@ input:focus-visible {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+.add-product-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.add-product-actions button {
+    cursor: pointer;
+}
+
+.product-bottom {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.product-bottom button[hidden] {
+    display: none;
 }

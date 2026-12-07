@@ -2,12 +2,22 @@ package com.supermarket.dto;
 
 import dojo.supermarket.model.ProductUnit;
 
-/**
- * Data transferred from the backend to the POS frontend.
- */
 public record ProductResponse(
+        Long id,
         String name,
         ProductUnit unit,
         double price,
-        String category
-        ) {}
+        String category,
+        String imageUrl
+        ) {
+
+    // Keeps compatibility with code using the previous four-argument constructor.
+    public ProductResponse(
+            String name,
+            ProductUnit unit,
+            double price,
+            String category
+    ) {
+        this(null, name, unit, price, category, null);
+    }
+}
