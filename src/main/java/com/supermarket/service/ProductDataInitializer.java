@@ -9,6 +9,8 @@ import com.supermarket.entity.ProductEntity;
 import com.supermarket.repository.InMemorySupermarketCatalog;
 import com.supermarket.repository.ProductRepository;
 
+import dojo.supermarket.model.Product;
+
 @Component
 public class ProductDataInitializer implements ApplicationRunner {
 
@@ -26,22 +28,27 @@ public class ProductDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-
-        if (productRepository.count() > 0) {
+        if (productRepository.count() == 0) {
+            catalog.getAllProducts().forEach(product -> {
+                ProductEntity entity = new ProductEntity(
+                        product.getName(), product.getCategory(), product.getUnit().name(),
+                        catalog.getUnitPrice(product), null, null
+                );
+                productRepository.save(entity);
+            });
             return;
         }
 
-        catalog.getAllProducts().forEach(product -> {
-            ProductEntity entity = new ProductEntity(
-                    product.getName(),
-                    product.getCategory(),
-                    product.getUnit().name(),
-                    catalog.getUnitPrice(product),
-                    null,
-                    null
-            );
-
-            productRepository.save(entity);
-        });
+        // Update the units of existing catalogue products without deleting user data.
+        for (Product product : catalog.getAllProducts()) {
+            productRepository.findByNameIgnoreCase(product.getName())
+                    .ifPresent(existing -> {
+                        String correctUnit = product.getUnit().name();
+                        if (!correctUnit.equals(existing.getUnit())) {
+                            existing.setUnit(correctUnit);
+                            productRepository.save(existing);
+                        }
+                    });
+        }
     }
 }

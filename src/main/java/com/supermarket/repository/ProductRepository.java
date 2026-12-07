@@ -13,4 +13,6 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
     List<ProductEntity> findAllByOrderByIdAsc();
 
     boolean existsByNameIgnoreCase(String name);
+
+    java.util.Optional<ProductEntity> findByNameIgnoreCase(String name);
 }

@@ -1,3 +1,4 @@
+
 const API_URL = "/api/products";
 
 let products = [];
@@ -39,21 +40,6 @@ const printReceiptButton =
 const closeReceiptButton =
     document.getElementById("close-receipt-button");
 
-const addProductToggle =
-    document.getElementById("add-product-toggle");
-
-const addProductForm =
-    document.getElementById("add-product-form");
-
-const addProductMessage =
-    document.getElementById("add-product-message");
-
-const productImageInput =
-    document.getElementById("new-product-image");
-
-const deleteProductToggle =
-    document.getElementById("delete-product-toggle");
-
 // MONEY FORMAT
 
 function money(amount) {
@@ -73,6 +59,24 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[character]);
+}
+
+// CATEGORY ICONS
+
+function categoryIcon(category) {
+    const icons = {
+        "Fruits": "🍎",
+        "Vegetables": "🥦",
+        "Cooking Items": "🍚",
+        "Clothes": "👕",
+        "Shoes": "👟",
+        "Cosmetics": "💄",
+        "Snacks": "🍫",
+        "Other Items": "🛍️",
+        "Accessories": "🕶️"
+    };
+
+    return icons[category] || "🛍️";
 }
 
 // PRODUCT IMAGES
@@ -117,6 +121,8 @@ function productImage(name) {
 // NOTIFICATIONS
 
 function showNotification(message) {
+    if (!notification) return;
+
     notification.textContent = message;
     notification.classList.add("show");
 
@@ -127,21 +133,25 @@ function showNotification(message) {
     }, 2300);
 }
 
-// ORDER INFORMATION
+// INITIAL ORDER INFORMATION
 
 function updateOrderInformation() {
-    orderNumberElement.textContent =
-        "FM-" + String(orderNumber).padStart(3, "0");
+    if (orderNumberElement) {
+        orderNumberElement.textContent =
+            "FM-" + String(orderNumber).padStart(3, "0");
+    }
 
-    orderDateElement.textContent =
-        new Date().toLocaleDateString("en-PK", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
+    if (orderDateElement) {
+        orderDateElement.textContent =
+            new Date().toLocaleDateString("en-PK", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+    }
 }
 
-// LOAD PRODUCTS
+// LOAD PRODUCTS FROM SPRING BOOT
 
 async function loadProducts() {
     productList.innerHTML =
@@ -162,7 +172,6 @@ async function loadProducts() {
 
         products = data.map(product => ({
             ...product,
-            id: Number(product.id),
             price: Number(product.price),
             category: product.category || "Other Items"
         }));
@@ -178,6 +187,7 @@ async function loadProducts() {
             <div class="error-message">
                 <h3>Unable to load products</h3>
                 <p>${escapeHTML(error.message)}</p>
+                <p>Check that Spring Boot is running on port 8080.</p>
                 <button class="add-btn" id="retry-products">
                     Try Again
                 </button>
@@ -185,7 +195,8 @@ async function loadProducts() {
         `;
     }
 }
-// DISPLAY PRODUCTS
+
+// DISPLAY PRODUCTS WITH CATEGORY FILTER AND SEARCH
 
 function renderProducts() {
     const query = searchInput.value.trim().toLowerCase();
@@ -223,15 +234,12 @@ function renderProducts() {
     productList.innerHTML = filteredProducts.map(product => {
         const originalIndex = products.indexOf(product);
 
-        const imageSource =
-            product.imageUrl || productImage(product.name);
-
         return `
             <article class="product-card">
 
                 <div class="product-image">
                     <img
-                        src="${escapeHTML(imageSource)}"
+                        src="${escapeHTML(product.imageUrl || productImage(product.name))}"
                         alt="${escapeHTML(product.name)}"
                         loading="lazy"
                         onerror="this.style.display='none'">
@@ -253,21 +261,12 @@ function renderProducts() {
                         ${money(product.price)}
                     </span>
 
-                    ${deleteMode ? `
-                        <button
-                            class="clear-btn"
-                            type="button"
-                            data-delete-product-id="${product.id}">
-                            Delete
-                        </button>
-                    ` : `
-                        <button
-                            class="add-btn"
-                            type="button"
-                            data-product-index="${originalIndex}">
-                            + Add
-                        </button>
-                    `}
+                    <button
+                        class="add-btn"
+                        data-product-index="${originalIndex}"
+                        type="button">
+                        + Add
+                    </button>
 
                 </div>
 
@@ -296,27 +295,15 @@ categoryList.addEventListener("click", event => {
     renderProducts();
 });
 
-// SEARCH
+// PRODUCT SEARCH
 
 searchInput.addEventListener("input", renderProducts);
 
-// PRODUCT BUTTON EVENTS
+// RETRY AND PRODUCT BUTTON EVENTS
 
-productList.addEventListener("click", async event => {
-
+productList.addEventListener("click", event => {
     if (event.target.closest("#retry-products")) {
         loadProducts();
-        return;
-    }
-
-    const deleteButton =
-        event.target.closest("[data-delete-product-id]");
-
-    if (deleteButton) {
-        const productId =
-            Number(deleteButton.dataset.deleteProductId);
-
-        await deleteProduct(productId);
         return;
     }
 
@@ -327,15 +314,17 @@ productList.addEventListener("click", async event => {
     const index = Number(button.dataset.productIndex);
     const product = products[index];
 
-    if (product && !deleteMode) {
+    if (product) {
         addToCart(product);
     }
 });
+
 // ADD TO CART
 
 function addToCart(product) {
     const existing = cart.find(item =>
-        item.id === product.id
+        item.name === product.name &&
+        item.unit === product.unit
     );
 
     if (existing) {
@@ -371,7 +360,7 @@ function changeQuantity(index, change) {
     renderCart();
 }
 
-// REMOVE CART ITEM
+// REMOVE ITEM
 
 function removeItem(index) {
     if (!cart[index]) return;
@@ -422,7 +411,8 @@ function renderCart() {
                         <button
                             type="button"
                             data-action="decrease"
-                            data-index="${index}">
+                            data-index="${index}"
+                            aria-label="Decrease quantity">
                             −
                         </button>
 
@@ -433,7 +423,8 @@ function renderCart() {
                         <button
                             type="button"
                             data-action="increase"
-                            data-index="${index}">
+                            data-index="${index}"
+                            aria-label="Increase quantity">
                             +
                         </button>
 
@@ -500,222 +491,7 @@ clearCartButton.addEventListener("click", () => {
     renderCart();
     showNotification("Order cleared successfully.");
 });
-// OPEN AND CLOSE ADD PRODUCT FORM
 
-addProductToggle.addEventListener("click", () => {
-    const isHidden = addProductForm.hidden;
-
-    addProductForm.hidden = !isHidden;
-
-    addProductToggle.textContent =
-        isHidden ? "− Close Form" : "+ Add Product";
-
-    if (isHidden) {
-        addProductForm.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
-});
-
-// SAVE PRODUCT
-
-addProductForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const submitButton =
-        addProductForm.querySelector('button[type="submit"]');
-
-    const formData = new FormData(addProductForm);
-
-    if (!productImageInput.files ||
-        productImageInput.files.length === 0) {
-
-        addProductMessage.textContent =
-            "Please select a product image.";
-
-        return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Saving...";
-    addProductMessage.textContent = "";
-
-    try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) {
-            let message = "Unable to save product.";
-
-            try {
-                const errorData = await response.json();
-
-                message =
-                    errorData.message ||
-                    errorData.detail ||
-                    errorData.error ||
-                    message;
-
-            } catch (_) {
-                message = "Server returned " + response.status;
-            }
-
-            throw new Error(message);
-        }
-
-        const savedProduct = await response.json();
-
-        products.push({
-            ...savedProduct,
-            id: Number(savedProduct.id),
-            price: Number(savedProduct.price),
-            category: savedProduct.category || "Other Items"
-        });
-
-        selectedCategory = savedProduct.category;
-
-        categoryList.querySelectorAll(".category-btn")
-            .forEach(button => {
-                button.classList.toggle(
-                    "active",
-                    button.dataset.category === selectedCategory
-                );
-            });
-
-        searchInput.value = "";
-
-        renderProducts();
-
-        addProductForm.reset();
-        addProductForm.hidden = true;
-
-        addProductToggle.textContent = "+ Add Product";
-
-        const preview =
-            document.getElementById("new-product-image-preview");
-
-        preview.hidden = true;
-        preview.removeAttribute("src");
-
-        addProductMessage.textContent = "";
-
-        showNotification(
-            savedProduct.name + " saved successfully!"
-        );
-
-    } catch (error) {
-        console.error("Add product error:", error);
-
-        addProductMessage.textContent = error.message;
-        showNotification("Could not save the product.");
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Save Product";
-    }
-});
-
-// IMAGE PREVIEW
-
-productImageInput.addEventListener("change", () => {
-    const file = productImageInput.files[0];
-
-    const preview =
-        document.getElementById("new-product-image-preview");
-
-    if (!file) {
-        preview.hidden = true;
-        preview.removeAttribute("src");
-        return;
-    }
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        productImageInput.value = "";
-        preview.hidden = true;
-
-        addProductMessage.textContent =
-            "Choose a JPG, PNG, or WEBP image.";
-
-        return;
-    }
-
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-
-    addProductMessage.textContent = "";
-});
-// DELETE MODE
-
-deleteProductToggle.addEventListener("click", () => {
-    deleteMode = !deleteMode;
-
-    deleteProductToggle.textContent = deleteMode
-        ? "Cancel Delete"
-        : "− Delete Product";
-
-    renderProducts();
-
-    showNotification(
-        deleteMode
-            ? "Select a product to delete."
-            : "Delete mode cancelled."
-    );
-});
-
-// DELETE PRODUCT FROM DATABASE
-
-async function deleteProduct(productId) {
-    const product = products.find(
-        item => item.id === productId
-    );
-
-    if (!product) {
-        showNotification("Product not found.");
-        return;
-    }
-
-    const confirmed = confirm(
-        `Are you sure you want to permanently delete "${product.name}"?`
-    );
-
-    if (!confirmed) return;
-
-    try {
-        const response = await fetch(
-            `${API_URL}/${productId}`,
-            { method: "DELETE" }
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                "Could not delete product. Server returned " +
-                response.status
-            );
-        }
-
-        products = products.filter(
-            item => item.id !== productId
-        );
-
-        cart = cart.filter(
-            item => item.id !== productId
-        );
-
-        renderCart();
-        renderProducts();
-
-        showNotification(
-            product.name + " deleted successfully!"
-        );
-
-    } catch (error) {
-        console.error("Delete product error:", error);
-        showNotification(error.message);
-    }
-}
 // GENERATE RECEIPT
 
 function showReceipt() {
@@ -745,7 +521,8 @@ function showReceipt() {
         ${receiptItems.map(item => `
             <div class="receipt-line">
                 <span>
-                    ${escapeHTML(item.name)} × ${item.quantity}
+                    ${escapeHTML(item.name)}
+                    × ${item.quantity} ${escapeHTML(item.unit)}
                 </span>
 
                 <strong>
@@ -779,7 +556,7 @@ function showReceipt() {
     receiptModal.hidden = false;
 }
 
-// CHECKOUT
+// CHECKOUT BUTTON
 
 checkoutButton.addEventListener("click", showReceipt);
 
@@ -797,21 +574,157 @@ closeReceiptButton.addEventListener("click", () => {
     if (cart.length > 0) {
         cart = [];
         orderNumber++;
-
         renderCart();
         updateOrderInformation();
-
         showNotification("New order is ready.");
     }
 });
 
-// CLOSE MODAL OUTSIDE CLICK
+// CLOSE MODAL BY CLICKING OUTSIDE
 
 receiptModal.addEventListener("click", event => {
     if (event.target === receiptModal) {
         receiptModal.hidden = true;
     }
 });
+
+// ADD PRODUCT FORM
+
+const addProductToggle = document.getElementById("add-product-toggle");
+const addProductForm = document.getElementById("add-product-form");
+const addProductMessage = document.getElementById("add-product-message");
+const productImageInput = document.getElementById("new-product-image");
+
+if (addProductToggle && addProductForm) {
+    addProductToggle.addEventListener("click", () => {
+        const isHidden = addProductForm.hidden;
+        addProductForm.hidden = !isHidden;
+
+        addProductToggle.textContent =
+            isHidden ? "− Close Form" : "+ Add Product";
+
+        if (isHidden) {
+            addProductForm.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    });
+
+    addProductForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const submitButton =
+            addProductForm.querySelector('button[type="submit"]');
+
+        const formData = new FormData(addProductForm);
+
+        if (!productImageInput.files ||
+            productImageInput.files.length === 0) {
+            addProductMessage.textContent =
+                "Please select a product image.";
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Saving...";
+        addProductMessage.textContent = "";
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                let message = "Unable to save product.";
+
+                try {
+                    const errorData = await response.json();
+
+                    if (errorData.message) message = errorData.message;
+                    else if (errorData.detail) message = errorData.detail;
+                    else if (errorData.error) message = errorData.error;
+
+                } catch (_) {
+                    message = "Server returned " + response.status;
+                }
+
+                throw new Error(message);
+            }
+
+            const savedProduct = await response.json();
+
+            products.push({
+                ...savedProduct,
+                price: Number(savedProduct.price),
+                category: savedProduct.category || "Other Items"
+            });
+
+            selectedCategory = savedProduct.category;
+
+            categoryList.querySelectorAll(".category-btn")
+                .forEach(button => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.category === selectedCategory
+                    );
+                });
+
+            searchInput.value = "";
+            renderProducts();
+
+            addProductForm.reset();
+            addProductForm.hidden = true;
+            addProductToggle.textContent = "+ Add Product";
+            addProductMessage.textContent = "";
+
+            showNotification(savedProduct.name + " saved successfully!");
+
+            productList.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            console.error("Add product error:", error);
+            addProductMessage.textContent = error.message;
+            showNotification("Could not save the product.");
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Save Product";
+        }
+    });
+}
+
+// PREVIEW PRODUCT IMAGE
+
+if (productImageInput) {
+    productImageInput.addEventListener("change", () => {
+        const file = productImageInput.files[0];
+        const preview =
+            document.getElementById("new-product-image-preview");
+
+        if (!file) {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            return;
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            productImageInput.value = "";
+            preview.hidden = true;
+            addProductMessage.textContent =
+                "Choose a JPG, PNG, or WEBP image.";
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        addProductMessage.textContent = "";
+    });
+}
 
 // INITIALIZE APPLICATION
 

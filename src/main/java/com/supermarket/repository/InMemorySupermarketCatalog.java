@@ -21,7 +21,7 @@ public class InMemorySupermarketCatalog implements SupermarketCatalog {
 
         // FRUITS
         registerProduct("Apples", ProductUnit.Kilo, 250.00, "Fruits");
-        registerProduct("Bananas", ProductUnit.Kilo, 180.00, "Fruits");
+        registerProduct("Bananas", ProductUnit.Dozen, 180.00, "Fruits");
         registerProduct("Oranges", ProductUnit.Kilo, 200.00, "Fruits");
         registerProduct("Mangoes", ProductUnit.Kilo, 300.00, "Fruits");
 
@@ -61,9 +61,9 @@ public class InMemorySupermarketCatalog implements SupermarketCatalog {
         registerProduct("Juice", ProductUnit.Each, 120.00, "Snacks");
 
         // OTHER ITEMS
-        registerProduct("Milk", ProductUnit.Each, 180.00, "Other Items");
+        registerProduct("Milk", ProductUnit.Liter, 180.00, "Other Items");
         registerProduct("Bread", ProductUnit.Each, 120.00, "Other Items");
-        registerProduct("Eggs", ProductUnit.Each, 35.00, "Other Items");
+        registerProduct("Eggs", ProductUnit.Dozen, 35.00, "Other Items");
     }
 
     private void registerProduct(

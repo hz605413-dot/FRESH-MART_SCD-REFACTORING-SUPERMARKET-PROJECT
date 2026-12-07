@@ -21,14 +21,8 @@ import dojo.supermarket.model.ProductUnit;
 public class ProductService {
 
     private static final Set<String> ALLOWED_CATEGORIES = Set.of(
-            "Fruits",
-            "Vegetables",
-            "Cooking Items",
-            "Clothes",
-            "Shoes",
-            "Cosmetics",
-            "Snacks",
-            "Other Items"
+            "Fruits", "Vegetables", "Cooking Items", "Clothes",
+            "Shoes", "Cosmetics", "Snacks", "Other Items", "Accessories"
     );
 
     private final ProductRepository productRepository;
@@ -39,44 +33,29 @@ public class ProductService {
 
     public List<ProductResponse> getAllProducts() {
         return productRepository.findAllByOrderByIdAsc()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+                .stream().map(this::toResponse).toList();
     }
 
     @Transactional
     public ProductResponse addProduct(
-            String name,
-            String category,
-            String unit,
-            double price,
-            MultipartFile image
+            String name, String category, String unit, double price, MultipartFile image
     ) {
         if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Product name is required."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product name is required.");
         }
-
         if (category == null || !ALLOWED_CATEGORIES.contains(category.trim())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid product category."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid product category.");
         }
-
         if (unit == null || unit.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Product unit is required."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product unit is required.");
         }
 
         ProductUnit productUnit;
-
         try {
             productUnit = ProductUnit.valueOf(unit.trim());
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Unit must be Each or Kilo."
+                    HttpStatus.BAD_REQUEST, "Unit must be Each, Kilo, Dozen, or Liter."
             );
         }
 
@@ -85,13 +64,11 @@ public class ProductService {
                     HttpStatus.BAD_REQUEST, "Enter a valid price greater than zero."
             );
         }
-
         if (productRepository.existsByNameIgnoreCase(name.trim())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "A product with this name already exists."
             );
         }
-
         if (image == null || image.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Product image is required."
@@ -99,10 +76,8 @@ public class ProductService {
         }
 
         String contentType = image.getContentType();
-
-        if (contentType == null
-                || !Set.of("image/jpeg", "image/png", "image/webp")
-                        .contains(contentType.toLowerCase(Locale.ROOT))) {
+        if (contentType == null || !Set.of("image/jpeg", "image/png", "image/webp")
+                .contains(contentType.toLowerCase(Locale.ROOT))) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Only JPG, PNG, and WEBP images are allowed."
             );
@@ -110,16 +85,10 @@ public class ProductService {
 
         try {
             ProductEntity entity = new ProductEntity(
-                    name.trim(),
-                    category.trim(),
-                    productUnit.name(),
-                    price,
-                    image.getBytes(),
-                    contentType
+                    name.trim(), category.trim(), productUnit.name(),
+                    price, image.getBytes(), contentType
             );
-
             return toResponse(productRepository.save(entity));
-
         } catch (IOException exception) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Unable to read the uploaded image."
@@ -131,10 +100,8 @@ public class ProductService {
     public void deleteProduct(Long id) {
         ProductEntity product = productRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Product not found."
+                        HttpStatus.NOT_FOUND, "Product not found."
                 ));
-
         productRepository.delete(product);
     }
 
@@ -147,13 +114,9 @@ public class ProductService {
 
     private ProductResponse toResponse(ProductEntity entity) {
         return new ProductResponse(
-                entity.getId(),
-                entity.getName(),
-                ProductUnit.valueOf(entity.getUnit()),
-                entity.getPrice(),
-                entity.getCategory(),
-                entity.getImageData() == null
-                ? null
+                entity.getId(), entity.getName(), ProductUnit.valueOf(entity.getUnit()),
+                entity.getPrice(), entity.getCategory(),
+                entity.getImageData() == null ? null
                 : "/api/products/" + entity.getId() + "/image"
         );
     }
