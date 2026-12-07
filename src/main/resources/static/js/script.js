@@ -79,41 +79,42 @@ function categoryIcon(category) {
 
 // PRODUCT ICONS
 
-function productIcon(name) {
-    const icons = {
-        "milk": "🥛",
-        "bread": "🍞",
-        "apples": "🍎",
-        "bananas": "🍌",
-        "oranges": "🍊",
-        "mangoes": "🥭",
-        "rice": "🍚",
-        "eggs": "🥚",
-        "potatoes": "🥔",
-        "tomatoes": "🍅",
-        "onions": "🧅",
-        "carrots": "🥕",
-        "cooking oil": "🫒",
-        "sugar": "🍬",
-        "flour": "🌾",
-        "salt": "🧂",
-        "t-shirt": "👕",
-        "jeans": "👖",
-        "shirt": "👔",
-        "sneakers": "👟",
-        "formal shoes": "👞",
-        "sandals": "🩴",
-        "face wash": "🧴",
-        "shampoo": "🧴",
-        "body lotion": "🧴",
-        "lipstick": "💄",
-        "chips": "🍟",
-        "biscuits": "🍪",
-        "chocolate": "🍫",
-        "juice": "🧃"
+
+function productImage(name) {
+    const images = {
+        "Milk": "/Milk.jpg",
+        "Bread": "/Bread.jpg",
+        "Eggs": "/Eggs.jpg",
+        "Apples": "/apples.jpg",
+        "Bananas": "/bananas.jpg",
+        "Oranges": "/oranges.jpg",
+        "Mangoes": "/mangoes.jpg",
+        "Potatoes": "/potatoes.jpg",
+        "Tomatoes": "/tomatoes.jpg",
+        "Onions": "/onions.jpg",
+        "Carrots": "/carrots.jpg",
+        "Rice": "/rice.jpg",
+        "Cooking Oil": "/cooking oil.jpg",
+        "Sugar": "/sugar.jpg",
+        "Flour": "/flour.png",
+        "Salt": "/salt.jpg",
+        "T-Shirt": "/T-shirts.jpg",
+        "Jeans": "/jeans.jpg",
+        "Shirt": "/T-shirts.jpg",
+        "Sneakers": "/sneakers.jpg",
+        "Formal Shoes": "/formal shoes.jpg",
+        "Sandals": "/sandals.jpg",
+        "Face Wash": "/facewash.jpg",
+        "Shampoo": "/shampoo.jpg",
+        "Body Lotion": "/baby lotion.jpg",
+        "Lipstick": "/lipstick.jpg",
+        "Chips": "/chips.webp",
+        "Biscuits": "/biscuits.jpg",
+        "Chocolate": "/chocolates.jpg",
+        "Juice": "/juice.jpg"
     };
 
-    return icons[String(name).toLowerCase()] || "🛍️";
+    return images[name] || "";
 }
 
 // NOTIFICATIONS
@@ -233,9 +234,13 @@ function renderProducts() {
         return `
             <article class="product-card">
 
-                <div class="product-icon">
-                    ${productIcon(product.name)}
-                </div>
+               <div class="product-image">
+    <img
+        src="${productImage(product.name)}"
+        alt="${escapeHTML(product.name)}"
+        loading="lazy"
+        onerror="this.style.display='none'">
+</div>
 
                 <span class="product-category">
                     ${escapeHTML(product.category)}
